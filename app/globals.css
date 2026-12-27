@@ -1,3 +1,864 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Hallmark · custom · ivory and black, swapped by mode, green only on highlighted words and links · type: Schibsted Grotesk, Geist Mono for code · signature: Crescent's sun and moon switch */
+/* critique: one column, one left edge, no rules; every gray is a mix of ivory and black */
+/* waive 62: dock labels show on hover and focus with CSS alone */
+@import "tailwindcss";
+
+:root {
+  --ivory: #f6f2e6;
+  --black: #0a0a0a;
+  /* For highlighted words and links: one of GitHub's greens for each mode. */
+  --green-on-ivory: #116329;
+  --green-on-black: #3fb950;
+
+  /* An eased fade, strong to clear. Only the opacity matters: these are masks. */
+  --fade-1: rgb(0 0 0);
+  --fade-2: rgb(0 0 0 / 0.92);
+  --fade-3: rgb(0 0 0 / 0.72);
+  --fade-4: rgb(0 0 0 / 0.4);
+  --fade-5: rgb(0 0 0 / 0.13);
+
+  color-scheme: light;
+  --paper: var(--ivory);
+  --ink: var(--black);
+  --accent: var(--green-on-ivory);
+  --accent-on-ink: var(--green-on-black);
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: var(--black);
+  --ink: var(--ivory);
+  --accent: var(--green-on-black);
+  --accent-on-ink: var(--green-on-ivory);
+}
+
+/* Shades. Each is the ink laid over the paper, so the page itself has no color. */
+:root,
+.dark {
+  --muted: color-mix(in oklab, var(--ink) 76%, var(--paper));
+  --control: color-mix(in oklab, var(--ink) 60%, var(--paper));
+  --line: color-mix(in oklab, var(--ink) 18%, var(--paper));
+  --soft: color-mix(in oklab, var(--ink) 11%, var(--paper));
+  --softer: color-mix(in oklab, var(--ink) 6%, var(--paper));
+  --shadow: color-mix(in oklab, var(--black) 30%, transparent);
+  --accent-soft: color-mix(in oklab, var(--accent) 13%, var(--paper));
+
+  --font-text: var(--font-schibsted), system-ui, sans-serif;
+  --font-code: var(--font-geist-mono), ui-monospace, monospace;
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Crescent reads its theme from these names. */
+  --cr-canvas: var(--paper);
+  --cr-surface: var(--paper);
+  --cr-subtle: var(--softer);
+  --cr-line: var(--line);
+  --cr-control: var(--control);
+  --cr-ink: var(--ink);
+  --cr-muted: var(--muted);
+  --cr-primary: var(--ink);
+  --cr-primary-hover: color-mix(in oklab, var(--ink) 86%, var(--paper));
+  --cr-on-primary: var(--paper);
+  --cr-soft: var(--soft);
+  --cr-soft-hover: var(--line);
+  --cr-on-soft: var(--ink);
+  --cr-danger: var(--ink);
+  --cr-focus: var(--ink);
+  --cr-radius: 0.5rem;
+
+  --cr-day: var(--softer);
+  --cr-night: var(--softer);
+  --cr-sun: var(--ink);
+  --cr-sun-glow: var(--ink);
+  --cr-sun-shade: var(--ink);
+  --cr-cloud: var(--line);
+  --cr-cloud-shade: var(--control);
+  --cr-star: var(--ink);
+  --cr-moon: var(--ink);
+  --cr-moon-glow: var(--ink);
+  --cr-moon-shade: color-mix(in oklab, var(--ink) 84%, var(--paper));
+  --cr-moon-dark: var(--soft);
+  --cr-crater: var(--control);
+  --cr-crater-floor: color-mix(in oklab, var(--ink) 70%, var(--paper));
+}
+
+@theme inline {
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-code);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-softer: var(--softer);
+
+  --color-cr-canvas: var(--cr-canvas);
+  --color-cr-surface: var(--cr-surface);
+  --color-cr-subtle: var(--cr-subtle);
+  --color-cr-line: var(--cr-line);
+  --color-cr-control: var(--cr-control);
+  --color-cr-ink: var(--cr-ink);
+  --color-cr-muted: var(--cr-muted);
+  --color-cr-primary: var(--cr-primary);
+  --color-cr-primary-hover: var(--cr-primary-hover);
+  --color-cr-on-primary: var(--cr-on-primary);
+  --color-cr-soft: var(--cr-soft);
+  --color-cr-soft-hover: var(--cr-soft-hover);
+  --color-cr-on-soft: var(--cr-on-soft);
+  --color-cr-danger: var(--cr-danger);
+  --color-cr-day: var(--cr-day);
+  --color-cr-night: var(--cr-night);
+  --color-cr-sun: var(--cr-sun);
+  --color-cr-sun-glow: var(--cr-sun-glow);
+  --color-cr-sun-shade: var(--cr-sun-shade);
+  --color-cr-cloud: var(--cr-cloud);
+  --color-cr-cloud-shade: var(--cr-cloud-shade);
+  --color-cr-star: var(--cr-star);
+  --color-cr-moon: var(--cr-moon);
+  --color-cr-moon-glow: var(--cr-moon-glow);
+  --color-cr-moon-shade: var(--cr-moon-shade);
+  --color-cr-moon-dark: var(--cr-moon-dark);
+  --color-cr-crater: var(--cr-crater);
+  --color-cr-crater-floor: var(--cr-crater-floor);
+  --radius-cr: var(--cr-radius);
+}
+
+/* The focus ring. Every control uses it; never take it away. */
+@utility cr-focus {
+  &:focus-visible {
+    outline: 2px solid var(--cr-focus);
+    outline-offset: 3px;
+  }
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    /* Keeps linked sections and focused controls clear of the soft edges. */
+    scroll-padding-block: 6rem 7rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* The page holds still behind an open project or mail. */
+  html:has(dialog[open]) {
+    overflow-y: hidden;
+  }
+
+  body {
+    overflow-x: clip;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* 0 and O never look alike in code. */
+  code {
+    font-family: var(--font-code);
+    font-variant-numeric: slashed-zero;
+    font-feature-settings: "zero" 1;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .page {
+    width: min(100% - 2.5rem, 52rem);
+    margin-inline: auto;
+  }
+
+  .measure {
+    max-width: 38rem;
+  }
+
+  .display {
+    font-size: clamp(2.75rem, 1.35rem + 7vw, 6rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .title {
+    font-size: clamp(1.875rem, 1.5rem + 1.9vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .heading {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.012em;
+  }
+
+  .link {
+    font-weight: 600;
+    text-decoration: underline;
+    color: var(--accent);
+    text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 180ms ease;
+  }
+
+  /* Highlighted results: the tint runs past the words while they stay on the text's edge. */
+  mark {
+    margin-inline: -0.14em;
+    padding: 0.08em 0.14em;
+    border-radius: 0.2em;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* The opening quote mark hangs outside the text's left edge. */
+  .quote {
+    text-indent: -0.44em;
+  }
+
+  .link-arrow {
+    transition: transform 200ms var(--ease-out-soft);
+  }
+
+  /* One line down the side, which fills in as you scroll. Each role has a dot on it. */
+  .timeline {
+    position: relative;
+    padding-left: 2.25rem;
+  }
+
+  .timeline::before,
+  .timeline::after {
+    content: "";
+    position: absolute;
+    top: 0.9rem;
+    bottom: 0;
+    left: 0.4375rem;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--line);
+  }
+
+  .timeline::after {
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .timeline::after {
+        animation: fill-in linear both;
+        animation-timeline: view();
+        animation-range: entry 60% exit 10%;
+      }
+    }
+  }
+
+  .timeline > li {
+    position: relative;
+  }
+
+  .timeline > li::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0.45rem;
+    left: -2.25rem;
+    width: 1rem;
+    height: 1rem;
+    border: 3px solid var(--control);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  .timeline > li:first-child::before {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* The mail. It is cut to the button's shape and opens from there; see email-me.tsx. */
+  .mail-sheet {
+    max-height: calc(100svh - 2rem);
+    border-radius: 1rem;
+    background: var(--softer);
+  }
+
+  .mail-face {
+    opacity: 0;
+  }
+
+  .mail-face span {
+    position: absolute;
+    top: var(--y);
+    left: 0;
+    display: grid;
+    width: var(--w);
+    height: var(--h);
+    place-items: center;
+    white-space: nowrap;
+  }
+
+  /* The button with its road. The neighbor moves over, or steps out where there is no room. */
+  .mailer,
+  .mailer + * {
+    --road: 9.25rem;
+  }
+
+  .mail-pill {
+    width: calc(100% + var(--road));
+    transition: clip-path 420ms var(--ease-out-soft);
+    clip-path: inset(0 round var(--cr-radius));
+  }
+
+  .mailer[data-phase="closing"] .mail-pill {
+    clip-path: inset(0 var(--road) 0 0 round var(--cr-radius));
+  }
+
+  .mailer + * {
+    transition:
+      transform 480ms cubic-bezier(0.5, 0, 0.15, 1),
+      opacity 200ms ease,
+      visibility 200ms;
+  }
+
+  .mailer:is([data-phase="loading"], [data-phase="driving"], [data-phase="leaving"], [data-phase="sent"]) + * {
+    transform: translateX(var(--road));
+  }
+
+  @media (max-width: 30rem) {
+    .mailer:is([data-phase="loading"], [data-phase="driving"], [data-phase="leaving"], [data-phase="sent"]) + * {
+      transform: none;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .truck-scene {
+    animation: appear 260ms ease backwards;
+  }
+
+  .truck-envelope {
+    animation: load 800ms cubic-bezier(0.5, 0, 0.2, 1) 700ms both;
+  }
+
+  .truck-door {
+    transform-box: fill-box;
+    transform-origin: top;
+    animation: shut 240ms ease-out 1490ms both;
+    --open: 105deg;
+  }
+
+  .truck-door-far {
+    transform-origin: bottom;
+    --open: -105deg;
+  }
+
+  /* The lines run back, so the truck seems to drive on. */
+  .truck-lines {
+    animation: road 420ms linear infinite paused;
+  }
+
+  .mailer:is([data-phase="driving"], [data-phase="leaving"]) .truck-lines {
+    animation-play-state: running;
+  }
+
+  .mailer[data-phase="driving"] .truck-body {
+    animation: sway 900ms ease-in-out infinite alternate;
+  }
+
+  .mailer[data-phase="leaving"] .truck-body {
+    animation: leave 700ms cubic-bezier(0.55, 0, 0.85, 0.5) forwards;
+  }
+
+  .mailer:is([data-phase="sent"], [data-phase="closing"]) .truck-body {
+    visibility: hidden;
+  }
+
+  .truck-road {
+    transition: opacity 300ms ease;
+  }
+
+  .mailer:is([data-phase="sent"], [data-phase="closing"]) .truck-road {
+    opacity: 0;
+  }
+
+  .truck-tick {
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .mailer:is([data-phase="sent"], [data-phase="closing"]) .truck-tick {
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transition:
+      opacity 500ms ease 150ms,
+      stroke-dashoffset 600ms var(--ease-out-soft) 150ms;
+  }
+
+  .word {
+    display: inline-block;
+    animation: sharpen 600ms var(--ease-out-soft) calc(var(--i) * 60ms) backwards;
+  }
+
+  .arrive {
+    animation: sharpen-small 500ms var(--ease-out-soft) var(--wait, 320ms) backwards;
+  }
+
+  /* Pointing at one project quiets the others. Opacity is on the whole article, so it fades as one. */
+  .project {
+    transition: opacity 220ms ease;
+  }
+
+  .shot {
+    box-shadow: 0 1.5rem 3rem -1.75rem var(--shadow);
+  }
+
+  /* A project's picture is its link. The water needs a pointer and room; see `roomy` in project-link.tsx. */
+  .project-link {
+    color: var(--ivory);
+  }
+
+  .roomy {
+    display: none;
+  }
+
+  .project-mark {
+    display: flex;
+    background: var(--black);
+    color: var(--ivory);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 64rem) {
+    canvas.roomy {
+      display: block;
+    }
+
+    span.roomy {
+      display: grid;
+    }
+
+    .project-mark {
+      display: none;
+    }
+
+    .project-link[data-on]:hover {
+      cursor: none;
+    }
+  }
+
+  .project-link[data-plain][data-on] {
+    -webkit-backdrop-filter: grayscale(1) brightness(0.55);
+    backdrop-filter: grayscale(1) brightness(0.55);
+  }
+
+  .live-circle {
+    position: relative;
+    border: 2px solid var(--ivory);
+    transition: color 200ms ease;
+  }
+
+  /* Keeps the number readable over a pale part of the picture. */
+  .live-count {
+    background: color-mix(in oklab, var(--black) 62%, transparent);
+  }
+
+  /* The cursor's dot fills the circle once it's caught. */
+  .live-circle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--ivory);
+    transform: scale(0);
+    transition: transform 320ms var(--ease-out-soft);
+  }
+
+  .project-link[data-near] .live-circle {
+    color: var(--black);
+  }
+
+  .project-link[data-near] .live-circle::before {
+    transform: scale(1);
+  }
+
+  .live-cursor {
+    background: var(--ivory);
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity 160ms ease,
+      transform 240ms var(--ease-out-soft);
+  }
+
+  .project-link[data-on]:hover .live-cursor {
+    opacity: 1;
+    transform: none;
+  }
+
+  .project-link[data-near]:hover .live-cursor {
+    opacity: 0;
+  }
+
+  /* Bigger than the picture, smaller than the page. The same shape, so it can grow out of it. */
+  .live-window {
+    width: min(100vw - 9rem, 80rem, (100svh - 5rem) * 1.6);
+    aspect-ratio: 16 / 10;
+    padding: 0;
+  }
+
+  .live-window > div {
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 2rem 5rem -1rem var(--shadow);
+  }
+
+  .live-window::backdrop,
+  .mail::backdrop {
+    background: color-mix(in oklab, var(--black) 72%, transparent);
+  }
+
+  .live-close {
+    background: var(--ivory);
+    color: var(--black);
+  }
+
+  .live-close:focus-visible {
+    outline: 2px solid var(--ivory);
+    outline-offset: 3px;
+  }
+
+  .live-content {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .live-content[data-shown] {
+    opacity: 1;
+  }
+
+  .row {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* The row's tint sticks out past the text instead of pushing it in. */
+  .row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -0.875rem -1rem;
+    border-radius: 0.75rem;
+    background: var(--softer);
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .row:focus-within::before {
+    opacity: 1;
+  }
+
+  /* Text softens as it leaves the screen. Three blurs on eased masks, so no edge shows. */
+  .edge {
+    position: fixed;
+    z-index: 10;
+    inset-inline: 0;
+    height: 6rem;
+    pointer-events: none;
+  }
+
+  .edge span {
+    position: absolute;
+    inset: 0;
+  }
+
+  .edge span:nth-child(1) {
+    -webkit-backdrop-filter: blur(1px);
+    backdrop-filter: blur(1px);
+    --reach: 100%;
+  }
+
+  .edge span:nth-child(2) {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    --reach: 68%;
+  }
+
+  .edge span:nth-child(3) {
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    --reach: 42%;
+  }
+
+  .edge span {
+    -webkit-mask-image: linear-gradient(var(--to), var(--eased));
+    mask-image: linear-gradient(var(--to), var(--eased));
+    --eased: var(--fade-1) 0%, var(--fade-2) calc(var(--reach) * 0.2), var(--fade-3) calc(var(--reach) * 0.4),
+      var(--fade-4) calc(var(--reach) * 0.6), var(--fade-5) calc(var(--reach) * 0.8), transparent var(--reach);
+  }
+
+  .edge-top {
+    top: 0;
+    --to: to bottom;
+    opacity: 0;
+  }
+
+  .edge-bottom {
+    bottom: 0;
+    height: 7.5rem;
+    --to: to top;
+  }
+
+  /* The top edge appears only once there is something scrolling under it. */
+  @supports (animation-timeline: scroll()) {
+    .edge-top {
+      animation: appear linear both;
+      animation-timeline: scroll();
+      animation-range: 0 8rem;
+    }
+  }
+
+  /* The glass is its own layer, so it can widen without stretching the icons. */
+  .dock::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--paper) 90%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 1.25rem 2.5rem -1rem var(--shadow);
+    transform: scaleX(var(--widen, 1));
+  }
+
+  /* Icons grow upward from the dock's floor. The numbers come from components/magnify.tsx. */
+  .dock > li {
+    transform: translateX(var(--shift, 0)) scale(var(--scale, 1));
+    transform-origin: 50% 100%;
+  }
+
+  .dock > li,
+  .dock::before {
+    transition: transform 260ms var(--ease-out-soft);
+  }
+
+  /* Close to the cursor, keep up with it. */
+  .dock[data-near] > li,
+  .dock[data-near]::before {
+    transition-duration: 90ms;
+  }
+
+  .dock-item {
+    transition:
+      transform 220ms var(--ease-out-soft),
+      background-color 180ms ease;
+  }
+
+  .dock-item:active {
+    transform: scale(0.94);
+  }
+
+  /* Frosted glass, still solid enough to read over any picture. */
+  .dock-label {
+    background: color-mix(in oklab, var(--paper) 62%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--ink) 16%, transparent),
+      0 0.5rem 1.25rem -0.5rem var(--shadow);
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition:
+      opacity 140ms ease,
+      transform 180ms var(--ease-out-soft);
+  }
+
+  .dock-item:focus-visible .dock-label {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .link:hover .link-arrow {
+      transform: translate(2px, -2px);
+    }
+
+    .row:hover::before {
+      opacity: 1;
+    }
+
+    .projects:has(.project:hover) .project:not(:hover) {
+      opacity: 0.6;
+    }
+
+    .dock-item:hover {
+      background-color: var(--soft);
+    }
+
+    .dock-item:hover .dock-label {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+}
+
+@keyframes sharpen {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(40%);
+  }
+}
+
+@keyframes sharpen-small {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fill-in {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes load {
+  from {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(12px);
+  }
+}
+
+@keyframes shut {
+  from {
+    transform: rotate(var(--open));
+  }
+}
+
+@keyframes road {
+  to {
+    transform: translateX(-22px);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateY(-0.6px);
+  }
+  to {
+    transform: translateY(0.6px);
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateX(110px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The new mode spreads out from the switch that was pressed. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: spread 650ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--from-x, 50%) var(--from-y, 100%));
+  }
+  to {
+    clip-path: circle(var(--spread, 150vmax) at var(--from-x, 50%) var(--from-y, 100%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .truck-scene,
+  .truck-scene * {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .word,
+  .arrive,
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  .project,
+  .link-arrow,
+  .mail-pill,
+  .mailer + *,
+  .truck-road,
+  .truck-tick,
+  .live-circle,
+  .live-circle::before,
+  .live-cursor,
+  .live-content,
+  .dock > li,
+  .dock::before,
+  .dock-item,
+  .dock-label {
+    transition: none;
+  }
+
+  .dock-item:active {
+    transform: none;
+  }
+}
